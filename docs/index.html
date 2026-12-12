@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lyrificator — synced lyrics on your Mac</title>
+<meta name="description" content="A tiny menu-bar app for Mac that floats time-synced lyrics from the Spotify desktop app in the corner of your screen. Free and open source.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0A0A0B">
+<link rel="canonical" href="https://daitam.github.io/lyrificator/">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lyrificator — lyrics, right there in the corner">
+<meta property="og:description" content="A tiny menu-bar app for Mac that floats time-synced lyrics from the Spotify desktop app in the corner of your screen.">
+<meta property="og:url" content="https://daitam.github.io/lyrificator/">
+<meta property="og:image" content="https://daitam.github.io/lyrificator/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("fonts/inter-latin.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 600 700; font-display: swap; src: url("fonts/inter-tight-latin.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/jetbrains-mono-latin.woff2") format("woff2"); }
+
+:root {
+  --bg: #0A0A0B;
+  --surface: #161618;
+  --surface-2: #1D1D20;
+  --line: #232327;
+  --line-2: #2A2A2E;
+  --text: #F5F5F7;
+  --text-2: #D4D4D8;
+  --muted: #A1A1AA;
+  --faint: #8A8A93;
+  --accent: #F5F5F7;
+  --display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: var(--text); text-decoration: none; }
+a:hover { color: #FFFFFF; }
+a:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 6px; }
+img, svg { display: block; }
+.lnk { color: var(--muted); }
+.lnk:hover { color: var(--text); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: 32px; padding-right: 32px; }
+.section { padding-bottom: 120px; }
+.display { font-family: var(--display); font-weight: 600; letter-spacing: -0.03em; margin: 0; }
+.eyebrow { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.copy { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
+
+/* Nav */
+.nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 24px; padding-bottom: 24px; }
+.brand { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: -0.01em; }
+.nav nav { display: flex; gap: 28px; font-size: 14px; align-items: center; flex-wrap: wrap; }
+.nav nav a { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+
+/* Hero */
+.hero { padding-top: 88px; padding-bottom: 64px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 28px; }
+.hero h1 { font-size: clamp(44px, 7vw, 84px); line-height: 1.02; letter-spacing: -0.035em; max-width: 880px; }
+.hero .lead { margin: 0; font-size: 19px; line-height: 1.6; color: var(--muted); max-width: 600px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--accent); color: var(--bg); font-weight: 600; font-size: 15px; margin-top: 8px; transition: transform 0.15s ease, background 0.15s ease; }
+.btn:hover { color: var(--bg); background: #FFFFFF; transform: translateY(-1px); }
+.meta { margin: 0; font-size: 13px; color: var(--faint); }
+
+/* Demo */
+.desk { position: relative; height: 520px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.menubar { height: 28px; background: var(--surface-2); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 16px; color: var(--faint); font-size: 12px; }
+.window { position: absolute; left: 6%; top: 64px; width: 62%; height: 380px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 24px 60px rgba(0,0,0,0.5); overflow: hidden; }
+.window-bar { height: 36px; background: #F2F2F4; display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+.window-bar span { width: 11px; height: 11px; border-radius: 50%; background: #D4D4D8; }
+.window-body { padding: 32px 36px; display: flex; flex-direction: column; gap: 14px; }
+.window-body div { height: 10px; border-radius: 5px; background: #EEEEF0; }
+.window-body div:first-child { height: 14px; border-radius: 7px; background: #E4E4E7; }
+.lyrics { position: absolute; right: 28px; bottom: 28px; width: 560px; max-width: calc(100% - 56px); height: 132px; overflow: hidden; }
+.lyric { position: absolute; left: 0; right: 0; top: 0; height: 44px; display: flex; align-items: center; justify-content: flex-end; white-space: nowrap; font-family: var(--display); font-weight: 700; font-size: 22px; color: #FFFFFF; transform-origin: right center; text-shadow: 0 1px 8px rgba(0,0,0,0.55); transition: transform 0.5s ease, opacity 0.5s ease; }
+.lyric.current { text-shadow: 1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 0.7px 0.7px 0 #000, -0.7px 0.7px 0 #000, 0.7px -0.7px 0 #000, -0.7px -0.7px 0 #000, 0 2px 10px rgba(0,0,0,0.55); }
+.lyric.jump { transition: none; }
+.caption { margin: 16px 0 0; text-align: center; font-size: 13px; color: var(--faint); }
+
+/* Features */
+.features-head { display: flex; flex-direction: column; gap: 14px; max-width: 620px; margin-bottom: 48px; }
+.features-head h2 { font-size: 44px; line-height: 1.08; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.card { background: var(--bg); padding: 32px; display: flex; flex-direction: column; gap: 14px; }
+.card h3 { margin: 0; font-size: 17px; font-weight: 600; }
+
+/* Steps */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px; }
+.step { display: flex; flex-direction: column; gap: 12px; }
+.step .num { font-family: var(--mono); font-size: 13px; color: var(--faint); }
+.step h3 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+
+/* Install */
+.install { border: 1px solid var(--line); border-radius: 20px; padding: 48px; display: flex; flex-wrap: wrap; gap: 48px; }
+.install-intro { flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px; }
+.install-intro h2 { font-size: 36px; line-height: 1.1; }
+.install ol { flex: 1 1 420px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 20px; }
+.install li { display: flex; gap: 16px; }
+.install li .n { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line-2); display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--muted); }
+.install li p { margin: 3px 0 0; font-size: 15px; line-height: 1.6; color: var(--text-2); }
+.install strong { color: var(--text); font-weight: 600; }
+
+/* Privacy */
+.privacy { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; }
+.privacy h2 { font-size: 36px; line-height: 1.1; }
+.privacy p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--muted); max-width: 560px; }
+
+/* Footer */
+footer { border-top: 1px solid #1C1C1F; }
+.foot { padding-top: 32px; padding-bottom: 32px; display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; align-items: center; font-size: 13px; color: var(--faint); }
+.foot-brand { display: flex; align-items: center; gap: 10px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 24px; }
+.foot-note { margin: 0; width: 100%; color: #6E6E77; font-size: 12px; }
+.badge { display: inline-flex; opacity: 0.85; }
+.badge:hover { opacity: 1; }
+
+@media (max-width: 640px) {
+  .wrap { padding-left: 20px; padding-right: 20px; }
+  .hero { padding-top: 56px; }
+  .desk { height: 420px; }
+  .window { width: 84%; height: 260px; }
+  .lyric { font-size: 17px; }
+  .lyrics { right: 16px; max-width: calc(100% - 32px); }
+  .features-head h2 { font-size: 34px; }
+  .install { padding: 28px; }
+  .section { padding-bottom: 88px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .lyric, .btn { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="wrap nav">
+  <a class="brand" href="#top">
+    <img src="icon-256.png" alt="" width="32" height="32">
+    Lyrificator
+  </a>
+  <nav aria-label="Main">
+    <a class="lnk" href="#features">Features</a>
+    <a class="lnk" href="#install">Install</a>
+    <a class="lnk" href="#privacy">Privacy</a>
+    <a class="lnk" href="https://github.com/daitam/lyrificator">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg>
+      GitHub
+    </a>
+  </nav>
+</header>
+
+<main>
+  <section id="top" class="wrap hero">
+    <img src="icon-256.png" alt="Lyrificator app icon" width="112" height="112">
+    <h1 class="display">Lyrics, right there in the corner.</h1>
+    <p class="lead">A tiny menu-bar app for Mac that floats time-synced lyrics from the Spotify desktop app in the corner of your screen. Transparent, click-through, always on top.</p>
+    <a class="btn" href="https://github.com/daitam/lyrificator/releases/latest">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"></path></svg>
+      Download for macOS
+    </a>
+    <p class="meta">v0.1.0 · macOS 14+ · Apple Silicon &amp; Intel · Free &amp; open source</p>
+  </section>
+
+  <section class="wrap section" aria-label="Lyrificator floating lyrics over a desktop">
+    <div class="desk">
+      <div class="menubar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+        <span>Sat 14:32</span>
+      </div>
+      <div class="window" aria-hidden="true">
+        <div class="window-bar"><span></span><span></span><span></span></div>
+        <div class="window-body">
+          <div style="width: 46%"></div>
+          <div style="width: 92%"></div>
+          <div style="width: 86%"></div>
+          <div style="width: 90%"></div>
+          <div style="width: 64%"></div>
+        </div>
+      </div>
+      <div class="lyrics" id="lyrics" aria-hidden="true"></div>
+    </div>
+    <p class="caption">The current line gets a crisp outline, so it stays readable over white windows too.</p>
+  </section>
+
+  <section id="features" class="wrap section">
+    <div class="features-head">
+      <p class="eyebrow">Features</p>
+      <h2 class="display">Sing along without switching windows.</h2>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+        <h3>Always in sync</h3>
+        <p class="copy">Time-synced lyrics that scroll smoothly with the song, line by line.</p>
+      </div>
+      <div class="card">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l7 17 2.5-7.5L21 11z"></path></svg>
+        <h3>Out of your way</h3>
+        <p class="copy">Transparent and click-through. Visible on every Space and over full-screen apps.</p>
+      </div>
+      <div class="card">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>
+        <h3>Readable anywhere</h3>
+        <p class="copy">White text with a crisp outline on the current line, on light or dark backgrounds.</p>
+      </div>
+      <div class="card">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"></path><circle cx="16" cy="6" r="2"></circle><circle cx="10" cy="12" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg>
+        <h3>Yours to tune</h3>
+        <p class="copy">Text size and a timing offset in the menu bar, for lyrics that run early or late.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section steps" aria-label="How it works">
+    <div class="step">
+      <span class="num">01</span>
+      <h3>Play something in Spotify</h3>
+      <p class="copy">Lyrificator follows the Spotify desktop app: the track, the position, play and pause.</p>
+    </div>
+    <div class="step">
+      <span class="num">02</span>
+      <h3>Lyrics are found for you</h3>
+      <p class="copy">Synced lyrics come from LRCLIB, a free and open lyrics database.</p>
+    </div>
+    <div class="step">
+      <span class="num">03</span>
+      <h3>They float in the corner</h3>
+      <p class="copy">Three lines, bottom-right. Hidden when you pause or a song has no synced lyrics.</p>
+    </div>
+  </section>
+
+  <section id="install" class="wrap section">
+    <div class="install">
+      <div class="install-intro">
+        <p class="eyebrow">Install</p>
+        <h2 class="display">Up and running in a minute.</h2>
+        <p class="copy">Lyrificator isn’t notarized by Apple, so macOS asks you to confirm it once. Install it only if you’re comfortable with that, or build it yourself from <a href="https://github.com/daitam/lyrificator" style="text-decoration: underline; text-underline-offset: 3px">source</a>.</p>
+      </div>
+      <ol>
+        <li><span class="n">1</span><p>Download the DMG, open it and drag <strong>Lyrificator</strong> into Applications.</p></li>
+        <li><span class="n">2</span><p>Open it. When macOS blocks it, go to <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>.</p></li>
+        <li><span class="n">3</span><p>Allow Lyrificator to control <strong>Spotify</strong>, then press play.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="privacy" class="wrap section privacy">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"></path></svg>
+    <h2 class="display">No accounts. No tracking.</h2>
+    <p>To find lyrics, Lyrificator sends only the song title, artist, album and duration to lrclib.net. Nothing else leaves your Mac.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="foot-brand">
+      <img src="icon-256.png" alt="" width="20" height="20">
+      <span>Lyrificator · MIT License</span>
+    </div>
+    <div class="foot-links">
+      <a class="lnk" href="https://github.com/daitam/lyrificator">GitHub</a>
+      <a class="lnk" href="https://github.com/daitam/lyrificator/releases">Releases</a>
+      <a class="lnk" href="https://lrclib.net">Lyrics by LRCLIB</a>
+    </div>
+    <p class="foot-note">Not affiliated with or endorsed by Spotify. Spotify is a trademark of Spotify AB.</p>
+    <a class="badge" href="https://vibecoded.fyi/"><img src="built-with-claude.svg" alt="Built with Claude" width="159" height="20"></a>
+  </div>
+</footer>
+
+<script>
+// Demo: scrolls placeholder lyric lines the way the app does (prev / current / next).
+(function () {
+  var box = document.getElementById("lyrics");
+  if (!box) return;
+  var words = [
+    "Streetlights blinking out of time",
+    "I keep humming half a line",
+    "Every word comes right on cue",
+    "Floating where I’m looking to",
+    "Hold the note and let it ring",
+    "Now I know the words to sing",
+    "♪"
+  ];
+  var n = words.length;
+  var els = words.map(function (text) {
+    var el = document.createElement("div");
+    el.className = "lyric";
+    el.textContent = text;
+    box.appendChild(el);
+    return el;
+  });
+  var step = 0;
+
+  function render() {
+    var rowH = box.clientHeight / 3;
+    var i = step % n;
+    els.forEach(function (el, k) {
+      var d = ((k - i) % n + n) % n;
+      if (d > n - 3) d -= n;               // -2..n-3, so lines leave at the top and wrap in below
+      var visible = d >= -1 && d <= 1;
+      el.classList.toggle("jump", !(d >= -2 && d <= 2));
+      el.classList.toggle("current", d === 0);
+      el.style.transform = "translateY(" + (d + 1) * rowH + "px) scale(" + (d === 0 ? 1.2 : 1) + ")";
+      el.style.opacity = d === 0 ? "1" : (visible ? "0.45" : "0");
+    });
+  }
+
+  render();
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  setInterval(function () {
+    if (document.hidden) return;
+    step += 1;
+    render();
+  }, 2400);
+  window.addEventListener("resize", render);
+})();
+</script>
+</body>
+</html>
