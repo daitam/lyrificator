@@ -56,6 +56,9 @@ For local builds the app is signed with the first **Apple Development** certific
 keychain, so macOS remembers the Spotify permission across rebuilds. Without one it falls back to ad-hoc signing.
 Override with `SIGN_IDENTITY="<name or SHA-1>"` or `SIGN_IDENTITY=-` (ad-hoc).
 
+The app icon is generated at build time from `Resources/AppIcon.png` (1024×1024, transparent
+background).
+
 ## Releasing a DMG
 
 ```sh

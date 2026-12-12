@@ -8,6 +8,8 @@
     <string>Lyrificator</string>
     <key>CFBundleDisplayName</key>
     <string>Lyrificator</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundleExecutable</key>
     <string>Lyrificator</string>
     <key>CFBundlePackageType</key>
